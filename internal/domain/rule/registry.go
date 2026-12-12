@@ -8,14 +8,6 @@ import (
 	"strings"
 )
 
-type Rule struct {
-	ID               string
-	Name             string
-	Description      string
-	Adapters         adapter.AdaptersMap
-	EnabledByDefault bool
-}
-
 type Category struct {
 	Name        string
 	Description string
@@ -28,9 +20,12 @@ var registry = []Category{
 		Description: "Безопасные правила, которые рекомендуется включить",
 		Rules: []Rule{
 			{
-				ID:          "replace-all-dashes",
-				Name:        "Заменить все тире",
-				Description: "Заменяет все тире на знак минуса",
+				ID:   "replace-all-dashes",
+				Name: "Заменить все тире",
+				Description: replacerMultiDescription(adapter.ReplacerTemplate{
+					"—": "-",
+					"–": "-",
+				}),
 				Adapters: adapter.NewReplacer(
 					adapter.ReplacerTemplate{
 						"—": "-",
@@ -42,20 +37,20 @@ var registry = []Category{
 			{
 				ID:          "replace-en-dash",
 				Name:        "Заменить длинное тире",
-				Description: "Заменяет — на –",
+				Description: replacerDescription("—", "–"),
 				Adapters:    adapter.NewSimpleReplacer("—", "–"),
 			},
 			{
 				ID:               "replace-multiplication",
 				Name:             "Заменить умножение",
-				Description:      "Заменяет × на *",
+				Description:      replacerDescription("×", "*"),
 				Adapters:         adapter.NewSimpleReplacer("×", "*"),
 				EnabledByDefault: true,
 			},
 			{
 				ID:          "replace-quotes",
 				Name:        "Заменить кавычки",
-				Description: "Заменяет «» на \"\"",
+				Description: replacerDescription("« »", "\" \""),
 				Adapters: adapter.NewReplacer(adapter.ReplacerTemplate{
 					"«": "\"",
 					"»": "\"",
@@ -69,9 +64,12 @@ var registry = []Category{
 		Description: "Правила, которые могут быть вам полезны",
 		Rules: []Rule{
 			{
-				ID:          "replace-arrows",
-				Name:        "Заменить стрелки",
-				Description: "Заменяет ← → на <- ->",
+				ID:   "replace-arrows",
+				Name: "Заменить стрелки",
+				Description: replacerMultiDescription(adapter.ReplacerTemplate{
+					"←": "<-",
+					"→": "->",
+				}),
 				Adapters: adapter.NewReplacer(adapter.ReplacerTemplate{
 					"←": "<-",
 					"→": "->",
@@ -80,7 +78,7 @@ var registry = []Category{
 			{
 				ID:          "replace-tangent",
 				Name:        "Заменить тангенс",
-				Description: "Заменяет tan на tg",
+				Description: replacerDescription("tan", "tg"),
 				Adapters: adapter.NewReplacer(adapter.ReplacerTemplate{
 					"tan": "tg",
 				}),
@@ -94,7 +92,7 @@ var registry = []Category{
 			{
 				ID:          "remove-semicolon",
 				Name:        "Убрать точку с запятой",
-				Description: "Убирает точку с запятой в конце предложений",
+				Description: textDescription("Убирает точку с запятой в конце предложений"),
 				Adapters: adapter.NewLineEditor(func(s string) (string, bool, error) {
 					trimmed := strings.TrimSpace(s)
 					if len(trimmed) == 0 {

@@ -233,6 +233,15 @@
                 }
             }
         },
+        "dto.Description": {
+            "type": "object",
+            "properties": {
+                "content": {},
+                "key": {
+                    "type": "string"
+                }
+            }
+        },
         "dto.Rule": {
             "type": "object",
             "properties": {
@@ -243,7 +252,7 @@
                     }
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/definitions/dto.Description"
                 },
                 "enabled_by_default": {
                     "type": "boolean"

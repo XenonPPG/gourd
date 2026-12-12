@@ -46,6 +46,13 @@ func New(documentService *domain.Service, counterService *counter.Service, confi
 }
 
 func (s *Service) registerDTO() {
+	descriptionToDTO := func(d rule.Description) dto.Description {
+		return dto.Description{
+			Content: d.Content,
+			Key:     string(d.Key),
+		}
+	}
+
 	ruleToDTO := func(r rule.Rule) dto.Rule {
 		availableFormats := make([]string, 0, len(r.Adapters))
 		for _, a := range r.Adapters.AvailableFileTypes() {
@@ -55,7 +62,7 @@ func (s *Service) registerDTO() {
 		return dto.Rule{
 			ID:               r.ID,
 			Name:             r.Name,
-			Description:      r.Description,
+			Description:      descriptionToDTO(r.Description),
 			EnabledByDefault: r.EnabledByDefault,
 			AvailableFormats: availableFormats,
 		}
@@ -63,6 +70,20 @@ func (s *Service) registerDTO() {
 
 	// rule
 	s.dtoRegistry.Register(ruleToDTO)
+
+	// descriptions
+	s.dtoRegistry.Register(descriptionToDTO)
+	s.dtoRegistry.Register(func(td rule.TextDescription) dto.TextDescription {
+		return dto.TextDescription{
+			Text: td.Text,
+		}
+	})
+	s.dtoRegistry.Register(func(rd rule.ReplacerDescription) dto.ReplacerDescription {
+		return dto.ReplacerDescription{
+			From: rd.From,
+			To:   rd.To,
+		}
+	})
 
 	// category
 	s.dtoRegistry.Register(func(category rule.Category) dto.Category {
