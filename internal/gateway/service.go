@@ -47,8 +47,10 @@ func New(documentService *domain.Service, counterService *counter.Service, confi
 
 func (s *Service) registerDTO() {
 	descriptionToDTO := func(d rule.Description) dto.Description {
+		c, _ := s.dtoRegistry.Match(d.Content)
+
 		return dto.Description{
-			Content: d.Content,
+			Content: c,
 			Key:     string(d.Key),
 		}
 	}
