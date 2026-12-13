@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+go run ./cmd/makereadme
+make swagger-gen
+
+git add README.md docs/swagger.json
